@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shop – Cookie Clicker</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="shop-header">
+    <a class="btn" href="/index.html">⬅ Back</a>
+    <div class="brand">Shop</div>
+    <button id="resetBtn" class="btn danger">Reset</button>
+  </header>
+
+  <main class="shop-main">
+    <section class="panel">
+      <div class="stat"><span id="cookieCount">0</span> Cookies</div>
+      <div class="substat"><span id="cps">0</span> per second</div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin:0 0 8px 0;font-size:18px">Buildings</h2>
+      <div id="buildings" class="list"></div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin:0 0 8px 0;font-size:18px">Upgrades</h2>
+      <div id="upgrades" class="list"></div>
+    </section>
+  </main>
+
+  <script src="/shared.js"></script>
+  <script src="/shop.js"></script>
+</body>
+</html>
+
+

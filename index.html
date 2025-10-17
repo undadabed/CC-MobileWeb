@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cookie Clicker – Vanilla</title>
+  <link rel="preload" href="/styles.css" as="style">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🍪 Cookie Clicker</div>
+    <nav class="nav">
+      <a class="btn primary" href="/shop.html" aria-label="Open Shop">Shop</a>
+      <button id="resetBtn" class="btn danger" aria-label="Reset progress">Reset</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="stats" aria-live="polite" aria-atomic="true">
+      <div class="stat"><span id="cookieCount">0</span> Cookies</div>
+      <div class="substat"><span id="cps">0</span> per second</div>
+    </section>
+
+    <section class="center">
+      <button id="bigCookie" class="cookie" aria-label="Big cookie – tap to bake" ></button>
+      <div class="hint">Tap the cookie!</div>
+    </section>
+  </main>
+
+  <footer class="bottombar">
+    <a class="btn primary wide" href="/shop.html">Go to Shop</a>
+  </footer>
+
+  <script src="/shared.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Cookie Clicker (Lite)</title>
+    <style>
+      :root {
+        --bg: #0f1623;
+        --card: #182235;
+        --accent: #ffcc66;
+        --accent-2: #ffd789;
+        --text: #e9f0ff;
+        --muted: #b7c3e0;
+        --danger: #ff6b6b;
+        --success: #4cd964;
+      }
+
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+        color: var(--text);
+        background: radial-gradient(1200px 600px at 50% -10%, #1b2740, var(--bg));
+      }
+
+      .app {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      header {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .stats {
+        background: linear-gradient(180deg, #1a2540, #121b2d);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        padding: 12px 14px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.25) inset, 0 8px 24px rgba(0,0,0,0.25);
+      }
+
+      .stats h1 {
+        font-size: 28px;
+        margin: 0 0 4px;
+        letter-spacing: 0.3px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .controls { display: flex; gap: 10px; }
+      .btn {
+        appearance: none;
+        border: none;
+        color: #10131a;
+        background: linear-gradient(180deg, var(--accent-2), var(--accent));
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 700;
+        min-width: 44px;
+        min-height: 44px;
+        cursor: pointer;
+        box-shadow: 0 8px 0 #b8892a, 0 8px 14px rgba(0,0,0,0.35);
+        transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+      }
+      .btn:active { transform: translateY(2px); box-shadow: 0 6px 0 #b8892a, 0 6px 12px rgba(0,0,0,0.35); }
+      .btn.secondary { background: #2a3756; color: var(--text); box-shadow: 0 8px 0 #16213a, 0 8px 14px rgba(0,0,0,0.35); }
+      .btn.danger { background: linear-gradient(180deg, #ff9b9b, var(--danger)); box-shadow: 0 8px 0 #b84242, 0 8px 14px rgba(0,0,0,0.35); }
+      .btn:disabled { filter: grayscale(0.3) brightness(0.7); cursor: not-allowed; box-shadow: 0 8px 0 #333c55; }
+
+      .play {
+        display: grid;
+        gap: 16px;
+        align-content: start;
+      }
+
+      .cookie-wrap {
+        display: grid;
+        place-items: center;
+      }
+      .cookie {
+        width: clamp(180px, 36vw, 320px);
+        aspect-ratio: 1/1;
+        border-radius: 50%;
+        position: relative;
+        cursor: pointer;
+        touch-action: manipulation;
+        user-select: none;
+        background:
+          radial-gradient(circle at 40% 38%, #7b4a00 0 8%, transparent 9%) 14% 20%/22% 22% no-repeat,
+          radial-gradient(circle at 60% 60%, #7b4a00 0 10%, transparent 11%) 74% 66%/24% 24% no-repeat,
+          radial-gradient(circle at 65% 30%, #7b4a00 0 8%, transparent 9%) 68% 24%/18% 18% no-repeat,
+          radial-gradient(circle at 30% 65%, #7b4a00 0 7%, transparent 8%) 24% 74%/18% 18% no-repeat,
+          radial-gradient(circle at 50% 50%, #d59a3a, #c8872c 60%, #a7671a 100%);
+        box-shadow: inset 0 18px 24px rgba(0,0,0,0.25), inset 0 -8px 16px rgba(0,0,0,0.3), 0 14px 32px rgba(0,0,0,0.45);
+        transition: transform 80ms ease;
+      }
+      .cookie:active { transform: scale(0.97); }
+
+      .panels {
+        display: grid;
+        gap: 16px;
+      }
+
+      .panel {
+        background: linear-gradient(180deg, #1a2540, #121b2d);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.25) inset;
+      }
+      .panel h2 { margin: 4px 4px 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.3px; color: #ffedb3; }
+
+      .shop-list { display: grid; gap: 8px; }
+      .item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 10px;
+        background: #0f1728;
+        border-radius: 12px;
+        padding: 10px;
+        border: 1px solid rgba(255,255,255,0.06);
+      }
+      .item h3 { margin: 0; font-size: 15px; }
+      .muted { color: var(--muted); font-size: 12px; }
+
+      footer {
+        grid-column: 1 / -1;
+        margin-top: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .pill { font-size: 12px; padding: 4px 8px; border-radius: 999px; background: #1f2b49; color: #d0dcff; }
+
+      /* Responsive tweaks */
+      @media (max-width: 820px) {
+        .app { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
+        .controls { justify-content: space-between; }
+        header { grid-template-columns: 1fr; }
+        .cookie { width: clamp(180px, 52vw, 360px); }
+      }
+
+      /* Floating +x indicator */
+      .float {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        color: #fffef1;
+        font-weight: 800;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        pointer-events: none;
+        animation: rise 650ms ease-out forwards;
+      }
+      @keyframes rise {
+        from { opacity: 0; transform: translate(-50%, -20%) scale(0.9); }
+        30% { opacity: 1; }
+        to { opacity: 0; transform: translate(-50%, -120%) scale(1.05); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="stats" aria-live="polite" aria-atomic="true">
+          <h1 id="cookieCount">0 cookies</h1>
+          <div class="sub"><span id="perSecond">0</span> per second • <span id="perClick">1</span> per click</div>
+        </div>
+        <div class="controls">
+          <button id="saveBtn" class="btn secondary" title="Save">Save</button>
+          <button id="resetBtn" class="btn danger" title="Reset">Reset</button>
+        </div>
+      </header>
+
+      <section class="play panel">
+        <div class="cookie-wrap">
+          <div id="bigCookie" class="cookie" role="button" aria-label="Big Cookie"></div>
+        </div>
+      </section>
+
+      <section class="panels">
+        <div class="panel">
+          <h2>Buildings</h2>
+          <div id="buildings" class="shop-list" aria-live="polite"></div>
+        </div>
+        <div class="panel">
+          <h2>Upgrades</h2>
+          <div id="upgrades" class="shop-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="pill">Progress auto-saves</div>
+        <div class="pill">Lite version: buildings + upgrades + reset</div>
+      </footer>
+    </div>
+
+    <script>
+      (function() {
+        const $ = (sel) => document.querySelector(sel);
+        const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+        const numberFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+        const integerFormatter = new Intl.NumberFormat();
+
+        function formatNumber(n) {
+          if (n < 1000) return integerFormatter.format(Math.floor(n));
+          if (n < 100000) return numberFormatter.format(n);
+          const units = ["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+          let unitIndex = -1;
+          let num = n;
+          while (num >= 1000 && unitIndex < units.length - 1) { num /= 1000; unitIndex++; }
+          return numberFormatter.format(num) + units[unitIndex];
+        }
+
+        const defaultState = () => ({
+          cookies: 0,
+          totalCookies: 0,
+          clickBase: 1,
+          clickMultiplier: 1,
+          buildings: {
+            cursor: { name: 'Cursor', baseCost: 15, count: 0, rate: 0.1, costMultiplier: 1.15 },
+            grandma: { name: 'Grandma', baseCost: 100, count: 0, rate: 1, costMultiplier: 1.15 },
+          },
+          buildingMultipliers: { cursor: 1, grandma: 1 },
+          globalMultiplier: 1,
+          purchasedUpgrades: {},
+          lastSave: Date.now(),
+        });
+
+        let state = loadState();
+
+        const upgradeDefs = [
+          {
+            id: 'doubleClick1',
+            name: 'Reinforced index finger',
+            cost: 100,
+            description: 'Double cookies per click.',
+            requires: (s) => true,
+            apply: (s) => { s.clickMultiplier *= 2; }
+          },
+          {
+            id: 'grandma2x',
+            name: 'Steel rolling pins',
+            cost: 500,
+            description: 'Grandma production x2.',
+            requires: (s) => s.buildings.grandma.count >= 1,
+            apply: (s) => { s.buildingMultipliers.grandma *= 2; }
+          },
+          {
+            id: 'global20',
+            name: 'Sugar lumps',
+            cost: 1000,
+            description: 'All building production +20%.',
+            requires: (s) => Object.values(s.buildings).some(b => b.count > 0),
+            apply: (s) => { s.globalMultiplier *= 1.2; }
+          },
+        ];
+
+        // DOM references
+        const bigCookie = $('#bigCookie');
+        const cookieCountEl = $('#cookieCount');
+        const perSecondEl = $('#perSecond');
+        const perClickEl = $('#perClick');
+        const buildingsList = $('#buildings');
+        const upgradesList = $('#upgrades');
+        const saveBtn = $('#saveBtn');
+        const resetBtn = $('#resetBtn');
+
+        // Interaction: pointer for both mouse and touch
+        bigCookie.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const amount = getCookiesPerClick();
+          addCookies(amount);
+          spawnFloat(`+${formatNumber(amount)}`, e);
+        }, { passive: false });
+
+        saveBtn.addEventListener('click', () => persistState());
+        resetBtn.addEventListener('click', () => {
+          if (!confirm('Reset all progress?')) return;
+          localStorage.removeItem('cc-lite-state');
+          state = defaultState();
+          rebuildUI();
+          persistState();
+        });
+
+        function spawnFloat(text, sourceEvent) {
+          const el = document.createElement('div');
+          el.className = 'float';
+          el.textContent = text;
+          const rect = bigCookie.getBoundingClientRect();
+          const x = (sourceEvent.clientX ?? (rect.left + rect.width/2));
+          const y = (sourceEvent.clientY ?? (rect.top + rect.height/2));
+          el.style.left = (x - rect.left) + 'px';
+          el.style.top = (y - rect.top) + 'px';
+          bigCookie.appendChild(el);
+          setTimeout(() => el.remove(), 700);
+        }
+
+        function loadState() {
+          try {
+            const raw = localStorage.getItem('cc-lite-state');
+            if (!raw) return defaultState();
+            const obj = JSON.parse(raw);
+            // Merge with defaults to allow evolution
+            const def = defaultState();
+            const merged = { ...def, ...obj };
+            merged.buildings = { ...def.buildings, ...(obj.buildings || {}) };
+            merged.buildingMultipliers = { ...def.buildingMultipliers, ...(obj.buildingMultipliers || {}) };
+            merged.purchasedUpgrades = { ...(obj.purchasedUpgrades || {}) };
+            return merged;
+          } catch {
+            return defaultState();
+          }
+        }
+
+        function persistState() {
+          state.lastSave = Date.now();
+          try { localStorage.setItem('cc-lite-state', JSON.stringify(state)); } catch {}
+        }
+
+        function getCookiesPerClick() {
+          return state.clickBase * state.clickMultiplier;
+        }
+
+        function buildingCost(key) {
+          const b = state.buildings[key];
+          return Math.floor(b.baseCost * Math.pow(b.costMultiplier, b.count));
+        }
+
+        function cookiesPerSecond() {
+          let total = 0;
+          for (const key of Object.keys(state.buildings)) {
+            const b = state.buildings[key];
+            const mult = (state.buildingMultipliers[key] || 1) * state.globalMultiplier;
+            total += b.count * b.rate * mult;
+          }
+          return total;
+        }
+
+        function addCookies(amount) {
+          state.cookies += amount;
+          state.totalCookies += amount;
+        }
+
+        function canAfford(cost) { return state.cookies >= cost; }
+        function spend(cost) { state.cookies -= cost; }
+
+        function buyBuilding(key) {
+          const cost = buildingCost(key);
+          if (!canAfford(cost)) return;
+          spend(cost);
+          state.buildings[key].count++;
+          persistState();
+          updateUI();
+        }
+
+        function buyUpgrade(id) {
+          const def = upgradeDefs.find(u => u.id === id);
+          if (!def || state.purchasedUpgrades[id]) return;
+          const cost = def.cost;
+          if (!canAfford(cost)) return;
+          if (!def.requires(state)) return;
+          spend(cost);
+          state.purchasedUpgrades[id] = true;
+          def.apply(state);
+          persistState();
+          rebuildUI();
+        }
+
+        function rebuildUI() {
+          // Buildings
+          buildingsList.innerHTML = '';
+          for (const key of Object.keys(state.buildings)) {
+            const b = state.buildings[key];
+            const cost = buildingCost(key);
+            const row = document.createElement('div');
+            row.className = 'item';
+            row.innerHTML = `
+              <div>
+                <h3>${b.name} <span class="muted">x${b.count}</span></h3>
+                <div class="muted">Produces ${b.rate}/s each</div>
+              </div>
+              <button class="btn buy" data-key="${key}">Buy ${formatNumber(cost)}</button>
+            `;
+            buildingsList.appendChild(row);
+          }
+
+          // Upgrades
+          upgradesList.innerHTML = '';
+          for (const up of upgradeDefs) {
+            if (state.purchasedUpgrades[up.id]) continue; // hide purchased
+            const available = up.requires(state);
+            const row = document.createElement('div');
+            row.className = 'item';
+            row.innerHTML = `
+              <div>
+                <h3>${up.name}</h3>
+                <div class="muted">${up.description}</div>
+              </div>
+              <button class="btn buy-up" data-id="${up.id}">Buy ${formatNumber(up.cost)}</button>
+            `;
+            if (!available) {
+              row.querySelector('button').classList.add('secondary');
+              row.querySelector('button').disabled = true;
+              row.querySelector('button').textContent = 'Locked';
+            }
+            upgradesList.appendChild(row);
+          }
+
+          // Bind buttons
+          $$('#buildings .buy').forEach(btn => btn.addEventListener('click', () => buyBuilding(btn.dataset.key)));
+          $$('#upgrades .buy-up').forEach(btn => btn.addEventListener('click', () => buyUpgrade(btn.dataset.id)));
+
+          updateUI();
+        }
+
+        function updateUI() {
+          const cps = cookiesPerSecond();
+          cookieCountEl.textContent = `${formatNumber(state.cookies)} cookies`;
+          perSecondEl.textContent = formatNumber(cps);
+          perClickEl.textContent = formatNumber(getCookiesPerClick());
+
+          // Enable/disable purchase buttons
+          $$('#buildings .buy').forEach(btn => {
+            const key = btn.dataset.key;
+            const cost = buildingCost(key);
+            btn.textContent = `Buy ${formatNumber(cost)}`;
+            btn.disabled = state.cookies < cost;
+          });
+          $$('#upgrades .buy-up').forEach(btn => {
+            const def = upgradeDefs.find(u => u.id === btn.dataset.id);
+            if (!def) return;
+            btn.textContent = `Buy ${formatNumber(def.cost)}`;
+            btn.disabled = state.cookies < def.cost || !def.requires(state);
+          });
+        }
+
+        // Game loop using requestAnimationFrame
+        let last = performance.now();
+        function loop(now) {
+          const dt = Math.min(1, (now - last) / 1000); // cap to 1s to avoid giant jumps
+          last = now;
+
+          const cps = cookiesPerSecond();
+          if (cps > 0) {
+            addCookies(cps * dt);
+          }
+
+          updateUI();
+          rafId = requestAnimationFrame(loop);
+        }
+        let rafId = requestAnimationFrame(loop);
+
+        // Auto-save every few seconds, throttled
+        let saveAccum = 0;
+        function saveTicker(ts) {
+          const dt = 1000/60; // approximate frame for simplicity
+          saveAccum += dt;
+          if (saveAccum >= 2500) { // ~2.5s
+            saveAccum = 0;
+            persistState();
+          }
+          saveId = requestAnimationFrame(saveTicker);
+        }
+        let saveId = requestAnimationFrame(saveTicker);
+
+        // Initial UI
+        rebuildUI();
+      })();
+    </script>
+  </body>
+</html>
+
+
